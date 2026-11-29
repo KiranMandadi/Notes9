@@ -1,4 +1,8 @@
-([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+@echo off
+cd /d C:\CodeBase\changelens
+call .venv\Scripts\activate.bat
+crq ui --stop >nul 2>&1
+crq ui
 
 git add -A
 git status
