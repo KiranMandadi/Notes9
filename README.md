@@ -1,3 +1,10 @@
+## Start or update ChangeLens on a VM
+
+Save the block below as `C:\CodeBase\start-changelens.bat` (outside the repo),
+then create a desktop shortcut to it. Double-click the shortcut to stop, update,
+install and start ChangeLens. Log: `C:\CodeBase\changelens-start.log`.
+
+```bat
 @echo off
 setlocal
 title ChangeLens
@@ -66,3 +73,4 @@ if errorlevel 1 (
   pause
 )
 endlocal
+```
