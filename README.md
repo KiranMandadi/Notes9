@@ -1,15 +1,17 @@
 ## Start or update ChangeLens on a VM
 
-Save the block below as `C:\CodeBase\start-changelens.bat` (outside the repo),
-then create a desktop shortcut to it. Double-click the shortcut to stop, update,
-install and start ChangeLens. Log: `C:\CodeBase\changelens-start.log`.
+Save the block below as `start-changelens.bat` in a folder outside the repo (for example
+`C:\CodeBase\`), then create a desktop shortcut to it. Double-click the shortcut to stop,
+update, install (only when there is new code) and start ChangeLens. The log
+`changelens-start.log` is written next to the .bat file. If the repo is in a different
+folder on a VM, change only the `REPO=` line.
 
 ```bat
 @echo off
 setlocal
 title ChangeLens
 set "REPO=C:\CodeBase\changelens"
-set "LOG=C:\CodeBase\changelens-start.log"
+set "LOG=%~dp0changelens-start.log"
 
 echo ==== %date% %time% start ====>>"%LOG%"
 
@@ -34,6 +36,7 @@ if errorlevel 1 (
   echo %date% %time% SKIP update: local changes>>"%LOG%"
   goto start
 )
+for /f %%h in ('git rev-parse HEAD') do set "BEFORE=%%h"
 echo Updating code...
 git pull --ff-only
 if errorlevel 1 (
@@ -41,13 +44,19 @@ if errorlevel 1 (
   echo %date% %time% WARN git pull failed>>"%LOG%"
   goto start
 )
+for /f %%h in ('git rev-parse HEAD') do set "AFTER=%%h"
+if "%BEFORE%"=="%AFTER%" (
+  echo No new code - skipping install.
+  goto doctor
+)
 
 rem --- 4. Install dependencies the same way as the README ---
-echo Installing...
-python -m pip install -r requirements.lock --quiet
+echo New code - installing...
+python -m pip install -r requirements.lock --quiet --disable-pip-version-check
 if errorlevel 1 goto pipfail
-python -m pip install --no-deps -e . --quiet
+python -m pip install --no-deps -e . --quiet --disable-pip-version-check
 if errorlevel 1 goto pipfail
+echo %date% %time% INSTALLED %AFTER%>>"%LOG%"
 goto doctor
 
 :pipfail
