@@ -1,35 +1,51 @@
-0.65.1: CV-11 message names the CI linked with another relationship. Wording only.
+Read-only PCF readiness assessment. No code, config, file or git changes.
 
-CV-11 logic is unchanged: it fires at every stage when no Configuration Item is linked as
-Impacts. Do not count "Related to" anywhere (CV-11 and the overlap check keep reading Impacts
-only).
+DESIGN PRINCIPLE (every proposal must hold to it)
+One codebase that runs unchanged locally, on the Windows VMs and on any hosted platform (PCF,
+containers). No "if PCF" branches; behaviour is driven only by settings, in this order:
+command-line flag > environment variable > .env file if present > built-in default.
+- `crq ui` keeps working exactly as today for local and VM use (background, --stop, browser).
+- A new foreground `crq serve` is the hosted entry point: binds host/port from flags or $PORT
+  (default 127.0.0.1:8765), never opens a browser, writes no PID file, stops cleanly on SIGTERM.
+  `crq ui` starts the same server underneath.
+- History storage chosen by CHANGELENS_HISTORY_URL: empty = today's SQLite file; set = that
+  database (Postgres/MySQL), or one taken from a bound PCF database service via a small adapter.
+  When hosted with SQLite, the Console shows "History is temporary on this deployment and resets
+  on restart".
+- /health endpoint in every mode; logs to stdout with today's privacy rules; temp files in a
+  configurable work folder (default work/); tzdata as a dependency.
+- Deployment files that are inert locally and on the VMs: manifest.yml with ((vars)) placeholders
+  (app_name, memory, instances, route, history_url, https_proxy, no_proxy), command
+  "crq serve --host 0.0.0.0", http health check on /health, no credentials; vars-pcf.example.yml
+  with the open platform questions as comments (foundation/org/space and apps domain, database
+  service, outbound access to Remedy and proxy, pip mirror reachable from staging, SSO, router
+  timeout); vars-pcf.yml git-ignored; Procfile; runtime.txt; .cfignore excluding .env, work/,
+  .venv/, tests and history.db; requirements.txt generated from requirements.lock (mirror index
+  first line, "." last line).
+- Tests prove all three modes: local (SQLite, .env), VM (`crq ui`), hosted (`crq serve`, PORT,
+  settings only from environment variables, no .env).
 
-1) Message when one or more links of request type "Configuration Item" exist but none is
-   Impacts (ignore Jira issues, CRQs and every other request type):
-     "<CI name> is linked as '<relationship>', not 'Impacts'."
-   Up to 3 CIs, then "and N more". Fix:
-     "Add it as an impacted application so it's linked as Impacts." (plural: "Add them as
-     impacted applications so they're linked as Impacts.")
-2) When no Configuration Item is linked at all: keep today's message and fix.
-3) "How this was assessed" -> What was found: list the CI names with their relationship type
-   (CIs only).
-4) Tests: CI linked only as Related to -> new message naming it; two CIs; four CIs ("and 1
-   more"); Jira issue linked as Related to with no CI -> today's message (Jira never named);
-   CI linked as Impacts -> no finding.
-5) CHANGELOG 0.65.1; pyproject 0.65.1.
+REPORT (quote config keys and file paths, not code)
+1) How `crq ui` starts the server today: framework, host/port binding, $PORT support, browser
+   opening, background/PID-file behaviour, --stop; what `crq serve` needs.
+2) Every runtime write to disk (work/, history.db, caches, logs, pid files, saved reports) and
+   what breaks if the disk is temporary and per instance.
+3) How the history database is used (reads/writes, by which commands), size today, and the
+   effort to support a database URL alongside SQLite (schema, SQL dialect differences, migrations).
+4) How configuration and credentials are loaded and whether every setting can come from
+   environment variables (describe from the loading code only; do not read the config files or
+   .env). List each setting name that would be needed on PCF.
+5) Outbound connections: Remedy host/port, TLS/CA bundle handling, proxy support.
+6) Python version; dependencies with compiled parts or OS needs; tzdata; anything that would fail
+   on the Cloud Foundry Python buildpack (Linux).
+7) Anything that assumes Windows or a desktop (paths, browser, Playwright or other test-only
+   packages at runtime, file locking).
+8) Whether shared-mode behaviour (live Remedy data for every request, no cached responses) holds
+   unchanged when hosted, and anything that would differ with 2+ instances.
+9) A change list grouped REQUIRED / RECOMMENDED, each item with effort (S/M/L) and how it behaves
+   locally, on the VMs and on PCF.
+10) Risks and open questions for the platform team that the code can't answer.
 
-Verification: ruff; tests for changed modules; browser -k review. Report whether the rule set
-ID changed, and live CV-11 counts split by "CI linked with another relationship" vs "no CI at
-all" (all pages incl. Planning In Progress; codes and counts only).
-No git, no baseline, no audit. Delete work/ci_rel_review.md. Usual rules: no heredocs,
-python -c, python - or stdin; do not read the config files or .env; never delete anything
-under work/history/.
-
-
-git add -A
-git status
-git commit -m "0.65.1: CV-11 names the CI linked with another relationship" -m "- When a Configuration Item is linked only as 'Related to' (or another type), the advisory
-  names it and says to add it as an impacted application
-- Jira and other non-CI links are never named; no CI at all keeps today's message
-- Wording only; CV-11 still fires at every stage and counts Impacts only"
-git push
+Codes and counts only for any live data. Usual rules: no heredocs, python -c, python - or stdin;
+do not read cr_core/config.py, cr_core/history/config.py or .env; never delete anything under
+work/history/; delete any temporary files you create. Stop and report.
