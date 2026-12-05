@@ -1,7 +1,9 @@
-echo 'export PATH="/opt/homebrew/opt/python@3.12/libexec/bin:$PATH"' >> ~/.zprofile
+cd ~/projects/research/vulnerability-remediator/tests/reports
 
-source ~/.zprofile
+python3 -c "import tempfile, pathlib, sample_runs as s; r = s.render('ready-high', pathlib.Path(tempfile.mkdtemp())); print(r.stdout); print(r.stderr)"
 
-hash -r
+cd ../..
 
-python3 --version
+git --version
+
+git config --show-origin --get-regexp 'commit.gpgsign|core.hookspath|core.autocrlf|core.excludesfile|core.fsmonitor|init.templatedir|safe.directory'
