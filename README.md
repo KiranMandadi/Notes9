@@ -1,7 +1,11 @@
-cd ~/projects/research/vulnerability-remediator
+perl -pi -e 's/\r\n/\n/' gradlew
 
-python3 tools/install_local.py --repo ~/path/to/your-app --dry-run
+chmod +x gradlew
 
-python3 tools/install_local.py --repo ~/path/to/your-app
+./gradlew --version
 
-Fix the vulnerability findings in this Black Duck export: /full/path/to/export.csv
+git add -A
+
+git commit -m "Local trial copy"
+
+git status --short
