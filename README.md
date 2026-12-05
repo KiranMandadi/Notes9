@@ -1,4 +1,7 @@
-which -a python3
-which -a python3.12
-ls /opt/homebrew/bin | grep python
-ls /Library/Frameworks/Python.framework/Versions
+echo 'export PATH="/opt/homebrew/opt/python@3.12/libexec/bin:$PATH"' >> ~/.zprofile
+
+source ~/.zprofile
+
+hash -r
+
+python3 --version
