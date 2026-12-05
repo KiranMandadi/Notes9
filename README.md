@@ -1,9 +1,7 @@
-cd ~/projects/research/vulnerability-remediator/tests/reports
+cd ~/projects/research/vulnerability-remediator
 
-python3 -c "import tempfile, pathlib, sample_runs as s; r = s.render('ready-high', pathlib.Path(tempfile.mkdtemp())); print(r.stdout); print(r.stderr)"
+python3 tools/install_local.py --repo ~/path/to/your-app --dry-run
 
-cd ../..
+python3 tools/install_local.py --repo ~/path/to/your-app
 
-git --version
-
-git config --show-origin --get-regexp 'commit.gpgsign|core.hookspath|core.autocrlf|core.excludesfile|core.fsmonitor|init.templatedir|safe.directory'
+Fix the vulnerability findings in this Black Duck export: /full/path/to/export.csv
