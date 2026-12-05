@@ -1,11 +1,1 @@
-perl -pi -e 's/\r\n/\n/' gradlew
-
-chmod +x gradlew
-
-./gradlew --version
-
-git add -A
-
-git commit -m "Local trial copy"
-
-git status --short
+B, but also add the same systemProperty to the bootRun task in build.gradle, and never use *. If the tests still fail with the package as written, use the exact package(s) of the generated classes.
