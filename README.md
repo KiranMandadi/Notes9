@@ -1,1 +1,5 @@
-B, but also add the same systemProperty to the bootRun task in build.gradle, and never use *. If the tests still fail with the package as written, use the exact package(s) of the generated classes.
+{
+  "artifactRepository": { "maven": "https://<your-artifactory>/artifactory/<maven-virtual-repo>" }
+}
+
+vuln-remediator.json
