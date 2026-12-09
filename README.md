@@ -1,15 +1,9 @@
-security find-certificate -a -p /Library/Keychains/System.keychain > ~/firm-ca.pem
+cd ~/projects/research/vulnerability-remediator
 
-security find-certificate -a -p /System/Library/Keychains/SystemRootCertificates.keychain >> ~/firm-ca.pem
+find . -name __pycache__ -type d -prune -exec rm -rf {} +
 
-security find-certificate -a -p ~/Library/Keychains/login.keychain-db >> ~/firm-ca.pem
+find . -name .pytest_cache -type d -prune -exec rm -rf {} +
 
-echo 'export SSL_CERT_FILE="$HOME/firm-ca.pem"' >> ~/.zshrc
+grep -c VULN_REMEDIATOR_CONFIG tools/run_all_tests.py
 
-source ~/.zshrc
-
-
-keytool -list -rfc -keystore "$(/usr/libexec/java_home)/lib/security/cacerts" -storepass changeit | awk '/BEGIN CERTIFICATE/,/END CERTIFICATE/' >> ~/firm-ca.pem
-
-echo $MAVEN_OPTS
-cat ~/.mavenrc
+ls frameworks/security/vulnerability-remediator/.github/skills/vuln-qa/scripts/common/repojars.py
