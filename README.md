@@ -1,14 +1,5 @@
-cd ~/projects/research
-
-mv vulnerability-remediator vulnerability-remediator-old2
-unzip -q ~/Downloads/vulnerability-remediator-main.zip -d ~/projects/research
-mv vulnerability-remediator-main vulnerability-remediator
-cd vulnerability-remediator
-
-cp ../vulnerability-remediator-old2/org-profile.example.json org-profile.json
-
-python3 tools/localize.py --profile org-profile.json --apply
-
-rm org-profile.json
-
-python3 tools/run_all_tests.py
+Log it as a request:
+- Package: org.apache.avro:avro, 1.12.0 to 1.12.2
+- Include org.apache.avro:avro-tools, 1.12.0 to 1.12.2
+- Vulnerability ID: CVE-2025-33042
+- Reason: Remediation tracker sets Apache Avro 1.12.2 as the interim target for this repository.
