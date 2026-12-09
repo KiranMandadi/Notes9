@@ -1,9 +1,14 @@
-cd ~/projects/research/vulnerability-remediator
+cd ~/projects/research
 
-find . -name __pycache__ -type d -prune -exec rm -rf {} +
+mv vulnerability-remediator vulnerability-remediator-old2
+unzip -q ~/Downloads/vulnerability-remediator-main.zip -d ~/projects/research
+mv vulnerability-remediator-main vulnerability-remediator
+cd vulnerability-remediator
 
-find . -name .pytest_cache -type d -prune -exec rm -rf {} +
+cp ../vulnerability-remediator-old2/org-profile.example.json org-profile.json
 
-grep -c VULN_REMEDIATOR_CONFIG tools/run_all_tests.py
+python3 tools/localize.py --profile org-profile.json --apply
 
-ls frameworks/security/vulnerability-remediator/.github/skills/vuln-qa/scripts/common/repojars.py
+rm org-profile.json
+
+python3 tools/run_all_tests.py
