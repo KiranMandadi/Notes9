@@ -1,7 +1,9 @@
-$jdk = "C:\Program Files\Java\jdk-21"   # change to your JDK folder, without \bin
+$kept = ($userPath -split ';') | Where-Object { $_ -and $_ -notmatch 'java|jdk|jre' }
 
-[Environment]::SetEnvironmentVariable("JAVA_HOME", $jdk, "User")
-
-$userPath = [Environment]::GetEnvironmentVariable("Path","User")
-$kept = ($userPath -split ';') | Where-Object { $_ -and $_ -notmatch '\\Java\\|javapath|\\jdk|\\jre' }
 [Environment]::SetEnvironmentVariable("Path", ((@("$jdk\bin") + $kept) -join ';'), "User")
+
+if (!(Test-Path $PROFILE)) { New-Item -ItemType File -Path $PROFILE -Force }
+
+Add-Content $PROFILE '$env:Path = "$env:JAVA_HOME\bin;" + $env:Path'
+
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
