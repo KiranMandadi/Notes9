@@ -1,2 +1,1 @@
-
-- In chat: file path and totals only. Do not print raw rows in chat.
+move every org.springframework module (spring-aop, spring-beans, spring-expression and any other) to 7.1.0 with spring-core
