@@ -1,29 +1,14 @@
-TASK: Make the Normal-change lead-time finding advisory (shadow). Message today: "A Normal change is planned N working days after it was submitted; at least 3 are needed." (shown as MAJOR, -20). Change nothing else.
+Decisions:
 
-STEP 0: DISCOVERY (report, then stop for my OK)
-a) Rule ID and pack file that produce this finding.
-b) Does that rule ID cover ONLY the Normal-class lead time, or also other classes/checks (e.g. Expedited, Emergency)? List every condition that rule ID can fire on.
-c) How CC-05 was moved to shadow in 0.67.1 (the field changed and the label/wording handling), so we follow the same pattern.
-d) Tests that assert this rule's severity or score impact.
-Report codes and counts only.
+1. Class suggestion: Option A. Make the one-line change so class_from_rules uses the lead-time rule when its status is active OR shadow (never retired). The suggestion must behave exactly as today. Add a test: with CC-01 in shadow, crq draft suggest still suggests the same class for a short-lead-time change as it did before.
 
-STEP 1: CHANGE (after my OK)
-- If the rule covers only Normal lead time: set status: shadow in its pack, exactly as CC-05. Keep the rule ID, severity field, threshold (3 working days), working-day calculation and message unchanged.
-- If it also covers other classes/checks: STOP and tell me. Do not split the rule yourself.
-- Score impact becomes 0; the finding shows under Advisory, not "Issues to fix", and it must not drive the headline/verdict.
-- Check that the "How to fix" text and any label read correctly for an advisory (same handling as CC-05). If a wording change is needed, show me the before/after first.
-- Rules page: the rule shows as advisory/shadow; the "in use" and Locked counts update correctly.
+2. Fix label: use fix_label: Check (same as CC-05). Keep the how_to_meet and action text unchanged.
 
-TESTS:
-- Update only the tests that assert this rule's severity/score.
-- Add: a Normal change with 2 working days lead time → finding present as advisory, score impact 0, verdict not lowered by it.
-- Full suite passes.
+3. Measurement: OK. Save the current audit output under work/ first, make the change, then compare. Report: CC-01 finding count before/after (should be equal), and the number of changes whose score and verdict moved (counts only, e.g. Needs work → Ready: n). Don't commit or keep anything outside work/.
 
-DOCS: CHANGELOG entry and next patch version. Guide/Rules text if it lists this rule as Major.
+Also:
+- Bump the change-class pack minor version (4.2.0 → 4.3.0), as the schema requires for a move to shadow, and bump the app patch version.
+- Update the 6 assertions and the browser tiles test as you listed (Active 64, Advisory 11, Locked "6 of the 75 in use").
+- Do not run --update-baseline. Report the old and new rule set IDs.
 
-RULES:
-- Never read cr_core/config.py, cr_core/history/config.py or .env.
-- No inline Python (heredoc / python -c / python -), no sed -i, no git, no crq login, no Remedy writes.
-- Do NOT run --update-baseline (I run it). Run `python scripts/check.py --audit` and report the old and new rule set ID (the ID is expected to change).
-- In chat: codes and counts only.
-- Report: rule ID, files changed, tests changed/added, results, rule set IDs.
+Proceed to Step 1.
