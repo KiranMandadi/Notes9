@@ -1,14 +1,9 @@
-Decisions:
+TASK: Read-only. Find 1–2 live CRQs where CC-01 (Normal lead time, now advisory) fires, for testing. No code or file changes.
 
-1. Class suggestion: Option A. Make the one-line change so class_from_rules uses the lead-time rule when its status is active OR shadow (never retired). The suggestion must behave exactly as today. Add a test: with CC-01 in shadow, crq draft suggest still suggests the same class for a short-lead-time change as it did before.
+- Use the existing live search, the same one the Pending page / crq summary uses, against live Remedy (not history, not cache).
+- Candidates: Class = Normal, open status (Draft through Scheduled For Approval / Scheduled), planned start in the future, within my configured support groups.
+- Run the normal review (crq review <id> --skip-overlaps, no --html) on candidates until you have 2 where CC-01 fires. Stop after 2, or after reviewing 25 candidates, whichever comes first.
+- For each match report ONLY: CRQ ID, Status, working days of lead time, score, verdict, and confirm CC-01 shows as advisory with label "Check" and 0 points.
+- If none are found, report how many were checked and their lead-time range (counts only).
 
-2. Fix label: use fix_label: Check (same as CC-05). Keep the how_to_meet and action text unchanged.
-
-3. Measurement: OK. Save the current audit output under work/ first, make the change, then compare. Report: CC-01 finding count before/after (should be equal), and the number of changes whose score and verdict moved (counts only, e.g. Needs work → Ready: n). Don't commit or keep anything outside work/.
-
-Also:
-- Bump the change-class pack minor version (4.2.0 → 4.3.0), as the schema requires for a move to shadow, and bump the app patch version.
-- Update the 6 assertions and the browser tiles test as you listed (Active 64, Advisory 11, Locked "6 of the 75 in use").
-- Do not run --update-baseline. Report the old and new rule set IDs.
-
-Proceed to Step 1.
+RULES: No Remedy writes, no crq login, no history writes, no files outside work/, no git, no inline Python. In chat: IDs, codes and counts only; no names or summaries.
