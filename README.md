@@ -1,11 +1,13 @@
-Decisions:
+python scripts/check.py --update-baseline
+python scripts/check.py --audit
 
-1. Pack version: PATCH bump, per the pack schema (label = wording). My "minor" was wrong.
+git status
+git diff --stat
 
-2. Yes, include the 6 active rules with advisory_when (CC-13, CV-14, CV-15, CV-16, CV-19, INF-05). Add fix_label: Check to them too. When scored they must still show "Fix"; only their advisory display changes.
+git add -A
+git commit -m "0.68.2: advisory findings use Check label; CC-01 lead time advisory
 
-Guard test: every rule that can be advisory (status: shadow OR has advisory_when) has fix_label "Check". Add one test that a scored finding of an advisory_when rule (e.g. CC-13 before Scheduled) still shows "Fix", and the same rule at Scheduled or later shows "Check".
-
-Leave all other wording unchanged (including "If it applies" notes). Keep the 3 existing default-"Fix" tests as they are.
-
-Proceed to Step 1. Report: rules changed (count and IDs), packs and their old → new versions, test results, the old and new rule set IDs, and confirm that scores, verdicts and finding counts are identical before and after.
+- CC-01 (Normal lead time) moved to shadow (0.68.1); class suggestion unchanged
+- fix_label: Check on all 17 rules that can be advisory, plus guard test
+- Pack patch bumps; rule set 7273a807; scores/verdicts unchanged by labels"
+git push
