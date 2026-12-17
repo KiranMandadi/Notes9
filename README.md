@@ -1,25 +1,11 @@
-TASK: Make the action label consistent in "Worth a look": every advisory (status: shadow) rule shows "Check", not "Fix". Label only. Change nothing else.
+Decisions:
 
-STEP 0: DISCOVERY (report, then stop for my OK)
-- List every rule with status: shadow: rule ID, pack file, current fix_label (or "default Fix" if none).
-- Confirm that fix_label affects only the label shown before the how-to text (page, CLI, HTML report, JSON API), and nothing in scoring or logic.
-Report IDs and labels only.
+1. Pack version: PATCH bump, per the pack schema (label = wording). My "minor" was wrong.
 
-STEP 1: CHANGE (after my OK)
-- For each shadow rule that isn't already "Check", add fix_label: Check in its pack (same as CC-05 and CC-01).
-- Do not change any message, how_to_meet, action, severity, status, threshold or rule ID.
-- Bump the minor version of each pack you touch (follow the pack schema rule), and bump the app patch version.
-- Regenerate the rules catalogue if it shows labels.
+2. Yes, include the 6 active rules with advisory_when (CC-13, CV-14, CV-15, CV-16, CV-19, INF-05). Add fix_label: Check to them too. When scored they must still show "Fix"; only their advisory display changes.
 
-TESTS:
-- Add a guard test: every rule with status: shadow has fix_label "Check". This stops future advisories from drifting.
-- Update any test that asserts "Fix" for these rules.
-- Full suite passes.
+Guard test: every rule that can be advisory (status: shadow OR has advisory_when) has fix_label "Check". Add one test that a scored finding of an advisory_when rule (e.g. CC-13 before Scheduled) still shows "Fix", and the same rule at Scheduled or later shows "Check".
 
-DOCS: CHANGELOG entry ("Advisory findings now all use the Check label").
+Leave all other wording unchanged (including "If it applies" notes). Keep the 3 existing default-"Fix" tests as they are.
 
-RULES:
-- Never read cr_core/config.py, cr_core/history/config.py or .env.
-- No inline Python (heredoc / python -c / python -), no sed -i, no git, no crq login, no Remedy writes.
-- Do NOT run --update-baseline (I run it). Run the audit and report the old and new rule set IDs. Confirm that scores, verdicts and finding counts are identical before and after (label-only change).
-- In chat: codes and counts only.
+Proceed to Step 1. Report: rules changed (count and IDs), packs and their old → new versions, test results, the old and new rule set IDs, and confirm that scores, verdicts and finding counts are identical before and after.
